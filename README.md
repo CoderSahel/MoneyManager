@@ -2,7 +2,7 @@
 
 A REST API for tracking personal income and expenses. Users sign up, make categories, record entries, and get a dashboard, filters and Excel reports.
 
-- **Project website:** https://codersahel.github.io/MoneyManager/
+- **Project website, with an API console:** https://codersahel.github.io/MoneyManager/
 - **Live API:** https://moneymanager-api-sahel.onrender.com/api/v1.0/health
 
 The live API is a demo on a free host. It sleeps when idle, so the first request can take a minute or more. Its data is wiped on every restart, so don't put real information in it.
