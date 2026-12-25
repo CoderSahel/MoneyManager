@@ -1,36 +1,41 @@
 package in.bushansirgur.moneymanager.service;
 
-import in.bushansirgur.moneymanager.dto.ExpenseDTO;
 import in.bushansirgur.moneymanager.dto.IncomeDTO;
 import in.bushansirgur.moneymanager.entity.CategoryEntity;
-import in.bushansirgur.moneymanager.entity.ExpenseEntity;
 import in.bushansirgur.moneymanager.entity.IncomeEntity;
 import in.bushansirgur.moneymanager.entity.ProfileEntity;
+import in.bushansirgur.moneymanager.exception.ApiException;
 import in.bushansirgur.moneymanager.repository.CategoryRepository;
 import in.bushansirgur.moneymanager.repository.IncomeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
 @Service
+@Transactional
 @RequiredArgsConstructor
 public class IncomeService {
     private final CategoryRepository categoryRepository;
     private final IncomeRepository incomeRepository;
     private final ProfileService profileService;
 
-    // Adds a new expense to the database
+    // Adds a new income to the database
     public IncomeDTO addIncome(IncomeDTO dto) {
         ProfileEntity profile = profileService.getCurrentProfile();
-        CategoryEntity category = categoryRepository.findById(dto.getCategoryId())
-                .orElseThrow(() -> new RuntimeException("Category not found"));
-        IncomeEntity newExpense = toEntity(dto, profile, category);
-        newExpense = incomeRepository.save(newExpense);
-        return toDTO(newExpense);
+        CategoryEntity category = categoryRepository.findByIdAndProfileId(dto.getCategoryId(), profile.getId())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Category not found"));
+        if (!"income".equals(category.getType())) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Choose an income category");
+        }
+        IncomeEntity newIncome = toEntity(dto, profile, category);
+        newIncome = incomeRepository.save(newIncome);
+        return toDTO(newIncome);
     }
 
     // Retrieves all incomes for current month/based on the start date and end date
@@ -47,9 +52,9 @@ public class IncomeService {
     public void deleteIncome(Long incomeId) {
         ProfileEntity profile = profileService.getCurrentProfile();
         IncomeEntity entity = incomeRepository.findById(incomeId)
-                .orElseThrow(() -> new RuntimeException("Income not found"));
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Income not found"));
         if (!entity.getProfile().getId().equals(profile.getId())) {
-            throw new RuntimeException("Unauthorized to delete this income");
+            throw new ApiException(HttpStatus.NOT_FOUND, "Income not found");
         }
         incomeRepository.delete(entity);
     }
@@ -64,7 +69,7 @@ public class IncomeService {
     // Get total incomes for current user
     public BigDecimal getTotalIncomeForCurrentUser() {
         ProfileEntity profile = profileService.getCurrentProfile();
-        BigDecimal total = incomeRepository.findTotalExpenseByProfileId(profile.getId());
+        BigDecimal total = incomeRepository.findTotalIncomeByProfileId(profile.getId());
         return total != null ? total: BigDecimal.ZERO;
     }
 

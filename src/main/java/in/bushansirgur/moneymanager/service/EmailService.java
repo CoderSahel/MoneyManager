@@ -1,45 +1,57 @@
 package in.bushansirgur.moneymanager.service;
 
+import in.bushansirgur.moneymanager.exception.ApiException;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
-import lombok.RequiredArgsConstructor;
+import lombok.Getter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
-import org.springframework.mail.SimpleMailMessage;
+import org.springframework.http.HttpStatus;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 @Service
-@RequiredArgsConstructor
 public class EmailService {
 
     private final JavaMailSender mailSender;
+    private final String fromEmail;
+    @Getter
+    private final boolean enabled;
 
-    @Value("${spring.mail.properties.mail.smtp.from}")
-    private String fromEmail;
-
-    public void sendEmail(String to, String subject, String body) {
-        try {
-            SimpleMailMessage message = new SimpleMailMessage();
-            message.setFrom(fromEmail);
-            message.setTo(to);
-            message.setSubject(subject);
-            message.setText(body);
-            mailSender.send(message);
-        }catch (Exception e) {
-            throw new RuntimeException(e.getMessage());
-        }
+    public EmailService(JavaMailSender mailSender, @Value("${app.mail.from}") String fromEmail,
+                        @Value("${app.mail.enabled}") boolean enabled) {
+        this.mailSender = mailSender;
+        this.fromEmail = fromEmail;
+        this.enabled = enabled;
     }
 
-    public void sendEmailWithAttachment(String to, String subject, String body, byte[] attachment, String filename) throws MessagingException {
-        MimeMessage message = mailSender.createMimeMessage();
-        MimeMessageHelper helper = new MimeMessageHelper(message, true);
-        helper.setFrom(fromEmail);
-        helper.setTo(to);
-        helper.setSubject(subject);
-        helper.setText(body);
-        helper.addAttachment(filename, new ByteArrayResource(attachment));
-        mailSender.send(message);
+    /** Sends an HTML email. Escape any user text in the body first. */
+    public void sendEmail(String to, String subject, String htmlBody) {
+        send(to, subject, htmlBody, true, null, null);
+    }
+
+    public void sendEmailWithAttachment(String to, String subject, String body, byte[] attachment, String filename) {
+        send(to, subject, body, false, attachment, filename);
+    }
+
+    private void send(String to, String subject, String body, boolean html, byte[] attachment, String filename) {
+        if (!enabled) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Email is not set up on this server");
+        }
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, attachment != null, "UTF-8");
+            helper.setFrom(fromEmail);
+            helper.setTo(to);
+            helper.setSubject(subject);
+            helper.setText(body, html);
+            if (attachment != null) {
+                helper.addAttachment(filename, new ByteArrayResource(attachment));
+            }
+            mailSender.send(message);
+        } catch (MessagingException e) {
+            throw new IllegalStateException("Could not build the email", e);
+        }
     }
 }

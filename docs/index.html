@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Money Manager API</title>
+<meta name="description" content="A REST API for tracking personal income and expenses, built with Java and Spring Boot.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23135e46'/%3E%3Cpath d='M8 11h16M8 16h16M8 21h10' stroke='white' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap top">
+  <strong>Money Manager</strong>
+  <nav><a href="#try">Try it</a><a href="#how">How it works</a><a href="https://github.com/CoderSahel/MoneyManager">Code</a></nav>
+</header>
+<main>
+  <section class="wrap hero">
+    <div>
+      <h1>The backend for a personal money tracker</h1>
+      <p class="lead">Record what you earn and spend, sort it into categories, and get the totals back. It is a REST API written in Java with Spring Boot.</p>
+      <p><a class="button" href="#try">Run a live example</a></p>
+    </div>
+    <div class="ledger" id="try">
+      <h2>Live example</h2>
+      <p>This makes a throwaway account on the real API, adds one income and two expenses, then asks for the dashboard.</p>
+      <button id="run" class="button">Run it</button>
+      <p id="status" role="status"></p>
+      <table id="result" hidden>
+        <caption>Answer from <code>GET /dashboard</code></caption>
+        <thead><tr><th scope="col">Entry</th><th scope="col" class="num">Amount</th></tr></thead>
+        <tbody></tbody>
+        <tfoot><tr><th scope="row">Balance</th><td class="num" id="balance"></td></tr></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>What it does</h2>
+    <dl class="features">
+      <div><dt>Accounts</dt><dd>Sign up and log in. Passwords are hashed with BCrypt, and each user sees only their own data.</dd></div>
+      <div><dt>Income and expenses</dt><dd>Add and delete entries, each with a category, amount, date and icon.</dd></div>
+      <div><dt>Dashboard</dt><dd>Total income, total expenses, balance and the latest entries in one request.</dd></div>
+      <div><dt>Search</dt><dd>Filter by dates and keyword, then sort by date, amount or name.</dd></div>
+      <div><dt>Excel reports</dt><dd>Download this month's income or expenses as an <code>.xlsx</code> file.</dd></div>
+      <div><dt>Emails</dt><dd>Optional account activation, a nightly reminder and a daily expense summary.</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap" id="how">
+    <h2>How a request works</h2>
+    <ol class="steps">
+      <li><strong>Log in.</strong> The API checks the password and returns a signed token.</li>
+      <li><strong>Send the token.</strong> A security filter checks it on every request. A missing, broken or expired token gets a 401 answer.</li>
+      <li><strong>Check the input.</strong> Amounts must be above zero, and the category must belong to you.</li>
+      <li><strong>Save and answer.</strong> Spring Data JPA stores the entry in PostgreSQL, MySQL or H2, and the API replies in JSON.</li>
+    </ol>
+  </section>
+
+  <section class="wrap">
+    <h2>Run it yourself</h2>
+    <p>You need Java 21 or newer. It starts with an in-memory database, so there is nothing else to install.</p>
+<pre tabindex="0"><code>git clone https://github.com/CoderSahel/MoneyManager.git
+cd MoneyManager
+./mvnw spring-boot:run</code></pre>
+    <p>The <a href="https://github.com/CoderSahel/MoneyManager#readme">README</a> lists every endpoint and setting.</p>
+  </section>
+
+  <section class="wrap">
+    <h2>Current limits</h2>
+    <ul>
+      <li>This is the backend only. It has no app screens yet.</li>
+      <li>Entries can be added and deleted, but not edited.</li>
+      <li>There is no password reset and no limit on login attempts.</li>
+      <li>The live API is a demo. Its data is wiped on every restart.</li>
+    </ul>
+  </section>
+</main>
+<footer class="wrap">Built by <a href="https://github.com/CoderSahel">Sahel Bej</a></footer>
+<script src="demo.js"></script>
+</body>
+</html>

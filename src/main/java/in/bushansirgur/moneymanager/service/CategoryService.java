@@ -4,15 +4,16 @@ import in.bushansirgur.moneymanager.dto.CategoryDTO;
 import in.bushansirgur.moneymanager.entity.CategoryEntity;
 import in.bushansirgur.moneymanager.entity.ProfileEntity;
 import in.bushansirgur.moneymanager.repository.CategoryRepository;
+import in.bushansirgur.moneymanager.exception.ApiException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@Transactional
 @RequiredArgsConstructor
 public class CategoryService {
 
@@ -23,9 +24,12 @@ public class CategoryService {
     public CategoryDTO saveCategory(CategoryDTO categoryDTO) {
         ProfileEntity profile = profileService.getCurrentProfile();
         if (categoryRepository.existsByNameAndProfileId(categoryDTO.getName(), profile.getId())) {
-            throw new RuntimeException("Category with this name already exists");
+            throw new ApiException(HttpStatus.CONFLICT, "Category with this name already exists");
         }
 
+        if (categoryDTO.getType() == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Type must be income or expense");
+        }
         CategoryEntity newCategory = toEntity(categoryDTO, profile);
         newCategory = categoryRepository.save(newCategory);
         return toDTO(newCategory);
@@ -48,7 +52,11 @@ public class CategoryService {
     public CategoryDTO updateCategory(Long categoryId, CategoryDTO dto) {
         ProfileEntity profile = profileService.getCurrentProfile();
         CategoryEntity existingCategory = categoryRepository.findByIdAndProfileId(categoryId, profile.getId())
-                .orElseThrow(() -> new RuntimeException("Category not found or not accessible"));
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Category not found"));
+        if (!existingCategory.getName().equals(dto.getName())
+                && categoryRepository.existsByNameAndProfileId(dto.getName(), profile.getId())) {
+            throw new ApiException(HttpStatus.CONFLICT, "Category with this name already exists");
+        }
         existingCategory.setName(dto.getName());
         existingCategory.setIcon(dto.getIcon());
         existingCategory = categoryRepository.save(existingCategory);

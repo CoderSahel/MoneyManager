@@ -3,6 +3,7 @@ package in.bushansirgur.moneymanager.controller;
 import in.bushansirgur.moneymanager.dto.ExpenseDTO;
 import in.bushansirgur.moneymanager.dto.IncomeDTO;
 import in.bushansirgur.moneymanager.service.IncomeService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,13 +19,13 @@ public class IncomeController {
     private final IncomeService incomeService;
 
     @PostMapping
-    public ResponseEntity<IncomeDTO> addExpense(@RequestBody IncomeDTO dto) {
+    public ResponseEntity<IncomeDTO> addIncome(@Valid @RequestBody IncomeDTO dto) {
         IncomeDTO saved = incomeService.addIncome(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
     @GetMapping
-    public ResponseEntity<List<IncomeDTO>> getExpenses() {
+    public ResponseEntity<List<IncomeDTO>> getIncomes() {
         List<IncomeDTO> expenses = incomeService.getCurrentMonthIncomesForCurrentUser();
         return ResponseEntity.ok(expenses);
     }

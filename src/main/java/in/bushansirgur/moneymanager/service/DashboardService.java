@@ -6,6 +6,7 @@ import in.bushansirgur.moneymanager.dto.RecentTransactionDTO;
 import in.bushansirgur.moneymanager.entity.ProfileEntity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -16,6 +17,7 @@ import java.util.stream.Stream;
 import static java.util.stream.Stream.concat;
 
 @Service
+@Transactional
 @RequiredArgsConstructor
 public class DashboardService {
 
