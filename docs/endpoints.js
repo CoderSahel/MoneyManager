@@ -34,7 +34,6 @@ const API = {
         use: 'The first step for a new user. The password is stored only as a hash and is never sent back.',
         body: () => ({ fullName: pick(['Asha Rao', 'Rahul Sen', 'Meera Das']), email: `user-${shortId()}@example.com`, password: `pass-${shortId()}` }),
         fields: [['fullName', 'required', 'Up to 100 characters'], ['email', 'required', 'Must not be in use already'], ['password', 'required', '8 to 72 characters'], ['profileImageUrl', 'optional', 'Link to a picture']],
-        note: 'Use made-up details. This is a public demo.',
         remember: (answer, sent) => {
           Object.assign(state, { email: sent.email, password: sent.password });
           for (const key of ['token', 'incomeCategory', 'expenseCategory', 'incomeId', 'expenseId']) delete state[key];
