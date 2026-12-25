@@ -18,19 +18,29 @@
     <div>
       <h1>The backend for a personal money tracker</h1>
       <p class="lead">Record what you earn and spend, sort it into categories, and get the totals back. It is a REST API written in Java with Spring Boot.</p>
-      <p><a class="button" href="#try">Run a live example</a></p>
+      <p><a class="button" href="#try">Try it now</a></p>
     </div>
     <div class="ledger" id="try">
-      <h2>Live example</h2>
-      <p>This makes a throwaway account on the real API, adds one income and two expenses, then asks for the dashboard.</p>
-      <button id="run" class="button">Run it</button>
-      <p id="status" role="status"></p>
-      <table id="result" hidden>
-        <caption>Answer from <code>GET /dashboard</code></caption>
-        <thead><tr><th scope="col">Entry</th><th scope="col" class="num">Amount</th></tr></thead>
-        <tbody></tbody>
-        <tfoot><tr><th scope="row">Balance</th><td class="num" id="balance"></td></tr></tfoot>
-      </table>
+      <h2>Try it: add your money</h2>
+      <p id="server" class="server" role="status">Connecting to the live server…</p>
+      <form id="entry">
+        <fieldset class="switch">
+          <legend>Type</legend>
+          <label><input type="radio" name="type" value="expense" checked><span>Money out</span></label>
+          <label><input type="radio" name="type" value="income"><span>Money in</span></label>
+        </fieldset>
+        <label>What was it?<input name="name" required maxlength="60" placeholder="Groceries" autocomplete="off"></label>
+        <label>Amount (₹)<input name="amount" type="number" required min="0.01" max="10000000" step="0.01" inputmode="decimal" placeholder="500"></label>
+        <button class="button" id="add">Add</button>
+      </form>
+      <p id="message" role="status"></p>
+      <dl class="totals">
+        <div><dt>In</dt><dd id="in">₹0.00</dd></div>
+        <div><dt>Out</dt><dd id="out">₹0.00</dd></div>
+        <div><dt>Balance</dt><dd id="balance">₹0.00</dd></div>
+      </dl>
+      <ul id="entries"></ul>
+      <p class="note">You get a private throwaway account, so there is no sign-up. Entries are cleared when you reload the page.</p>
     </div>
   </section>
 
